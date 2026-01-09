@@ -1,12 +1,13 @@
 (ns alto.textIO
-  (:import java.io.FileNotFoundException)
-  (:use [alto.lexer :only (make-next)])
-  (:use [alto.parser :only (parser)])
-  (:use [alto.checker :only (split-decl check-program-5tuple)])
-  (:use [alto.genIR :only (transform-5tuple gen-from-6tuple)])
-  (:use [alto.machine :only (load-and-go)])
-  (:use clojure.java.io)
-  (:use clojure.pprint))
+  (:require
+   [alto.checker :refer [split-decl check-program-5tuple]]
+   [alto.genIR :refer [transform-5tuple gen-from-6tuple]]
+   [alto.lexer :refer [make-next]]
+   [alto.machine :refer [load-and-go]]
+   [alto.parser :refer [parser]]
+   [clojure.java.io :as io]
+   [clojure.pprint :as pp])
+  (:import java.io.FileNotFoundException))
 
 (defn process-filename [file-name]
   (try
@@ -20,14 +21,14 @@
       (println content-str)
       (check-program-5tuple transformed)
       (println "Transformed2 Tree:")
-      (pprint transformed2)
-      (pprint triple (writer "out.txt"))
+      (pp/pprint transformed2)
+      (pp/pprint triple (io/writer "out.txt"))
       (print "Result: ")
       (load-and-go triple))
-    (catch FileNotFoundException e (println "File not found."))
+    (catch FileNotFoundException _ (println "File not found."))
     #_(catch Exception e (println (str "A problem was found. "
                                        (.getMessage e)
                                        "\nExecution ending.")))))
 
-(defn display-usage [args]
+(defn display-usage [_]
   (println "Usage: lein run <filename>"))

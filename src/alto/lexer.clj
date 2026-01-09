@@ -1,8 +1,9 @@
 ;; Author: Eloise Christian (bpc6565)
 
 (ns alto.lexer
-  (:use [alto.genLex :only (def-lex-rules)]
-        [alto.lexerStruct]))
+  (:require
+   [alto.genLex :refer [def-lex-rules]]
+   [alto.lexerStruct :refer :all]))
 
 (def-lex-rules make-next
  ; def EOF

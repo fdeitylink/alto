@@ -1,19 +1,20 @@
 ;; Author: Eloise Christian (bpc6565)
 
 (ns alto.checker
-  (:use [alto.helperFunctions])
-  (:use clojure.set)
-  (:use [alto.treeStruct])
-  (:use [alto.unification :only (unify-type-4 failure extend-history theta-identity logic-variable? apply-unifier)]))
+  (:require
+   [alto.helperFunctions :refer :all]
+   [alto.treeStruct :refer :all]
+   [alto.unification :refer [unify-type-4 failure extend-history theta-identity]]
+   [clojure.set :as set]))
 
 ;; universalize functions
 
 (defn free-variables-from-type [t] ; return a set of type variables
   (cond (base-type? t) #{}
         (variable? t) (set (list t))
-        (tuple-type? t) (reduce union #{} (map free-variables-from-type (arg1 t)))
-        (arrow-type? t) (union (free-variables-from-type (arg1 t))
-                               (free-variables-from-type (arg2 t)))
+        (tuple-type? t) (reduce set/union #{} (map free-variables-from-type (arg1 t)))
+        (arrow-type? t) (set/union (free-variables-from-type (arg1 t))
+                                   (free-variables-from-type (arg2 t)))
         (named-type? t) (recur (arg2 t))
         :else (throw (Exception. (str "In free-variables-from-type, unexpected type: " t)))))
 
@@ -29,11 +30,11 @@
    (fn [[id type-vars ctors]]
      (let [named-type (make-named-type id (make-type-parens type-vars))
            ctor-type-vars (transduce (map (comp free-variables-from-type arg2))
-                                     union
+                                     set/union
                                      ctors)]
-       (if-not (subset? ctor-type-vars (set type-vars))
+       (if-not (set/subset? ctor-type-vars (set type-vars))
          (throw (Exception. (str "In types-from-data, undeclared data constructor type variables: "
-                                 (difference ctor-type-vars (set type-vars)))))
+                                 (set/difference ctor-type-vars (set type-vars)))))
          (map (fn [ctor]
                 (list (arg1 ctor) (universalize-type (make-arrow-type (arg2 ctor) named-type))))
               ctors))))

@@ -1,9 +1,10 @@
 ;; Author: Eloise Christian (bpc6565)
 
 (ns alto.genIR
-  (:use [alto.treeStruct])
-  (:use [alto.helperFunctions])
-  (:use [alto.machineStruct]))
+  (:require
+   [alto.helperFunctions :refer :all]
+   [alto.machineStruct :refer :all]
+   [alto.treeStruct :refer :all]))
 
 ; generating ids
 

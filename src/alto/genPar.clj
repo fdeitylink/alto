@@ -1,10 +1,10 @@
 ;; Author: Eloise Christian (bpc6565)
 
 (ns alto.genPar
-  (:use [alto.helperFunctions])
-  (:use [alto.lexerStruct :only (token-lexeme token-name token-value)])
-  (:use [alto.lexer :only (make-next)])
-  (:use clojure.set))
+  (:require
+   [alto.helperFunctions :refer [find-first]]
+   [alto.lexerStruct :refer [token-name token-value]]
+   [clojure.set :as set]))
 
 ; author: Arthur C. Nunes
 
@@ -115,7 +115,7 @@
 
 (defn epsilon? [a] (and (seq? a) (empty? a)))
 
-(defn without-empty [s] (difference s #{'()})) ; input and output are sets
+(defn without-empty [s] (set/difference s #{'()})) ; input and output are sets
 
 (def remove-quote second)
 
@@ -123,17 +123,17 @@
   (memoize
    (fn [grammar]
      (let [singletons (for [rule grammar] #{(rule-lhs rule)})]
-       (into '() (reduce union #{} singletons))))))
+       (into '() (reduce set/union #{} singletons))))))
 
 (def terminals-from-grammar
   (memoize
    (fn [grammar]
      (let [uniques (for [rule grammar]
-                     (reduce union
+                     (reduce set/union
                              #{}
                              (for [t (filter terminal? (set (rule-rhs rule)))]
                                #{(remove-quote t)})))]
-       (into '() (reduce union #{} uniques))))))
+       (into '() (reduce set/union #{} uniques))))))
 
 (defn make-apply-grammar [grammar]
   (let [vars (vars-from-grammar grammar)
@@ -164,7 +164,7 @@
         #{(remove-quote x)}
         (let [firstgf (firstgv x)]
           (if (contains-empty? firstgf)
-            (union
+            (set/union
              (without-empty firstgf)
              (first-alpha2 firstgv beta))
             firstgf))))))
@@ -175,7 +175,7 @@
    (fn [table]
      (reduce
       (fn [table' [var alpha]]
-        (update table' var union (first-alpha2 table alpha)))
+        (update table' var set/union (first-alpha2 table alpha)))
       table
       grammar))
    {}))
@@ -197,10 +197,10 @@
             (terminal? x) (recur table' (list var beta))
             :else (let [follow (firstg beta)
                         follow (if (contains-empty? follow)
-                                 (union (without-empty follow)
-                                        (get table var))
+                                 (set/union (without-empty follow)
+                                            (get table var))
                                  follow)]
-                    (recur (update table' x union follow) (list var beta))))))
+                    (recur (update table' x set/union follow) (list var beta))))))
       table
       grammar))
    {}))
@@ -220,7 +220,7 @@
     (fn [[var alpha]]
       (let [predict (firstg alpha)
             predict (if (derives-epsilon? firstg alpha)
-                      (union predict (followg var))
+                      (set/union predict (followg var))
                       predict)]
         (without-empty predict)))))
 
@@ -284,8 +284,8 @@
     (first ast-stack)))
 
 (defn make-parser [grammar actions]
-  (or (empty? (intersection (set (vars-from-grammar grammar))
-                            (set (terminals-from-grammar grammar))))
+  (or (empty? (set/intersection (set (vars-from-grammar grammar))
+                                (set (terminals-from-grammar grammar))))
       (throw (Exception. (str "Non-empty intersection of terminals and variables."))))
   (let [oracle (make-oracle grammar actions)]
     (fn [next-token]

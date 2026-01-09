@@ -1,8 +1,9 @@
 ;; Author: Eloise Christian (bpc6565)
 
 (ns alto.genLex
-  (:use [alto.helperFunctions]
-        [clojure.set]))
+  (:require
+   [alto.helperFunctions :refer [find-first]]
+   [clojure.set :as set]))
 
 ;;; Regular Expressions
 
@@ -97,7 +98,7 @@
   (cond
     (char? r) #{r}
     (all? r) ascii-set
-    (all-except? r) (difference ascii-set (arg1 r))
+    (all-except? r) (set/difference ascii-set (arg1 r))
     (range? r) (into #{}
                      (map char)
                      (range (int (arg1 r))
@@ -268,7 +269,7 @@
     (make-nfa
      (apply transitions->trans glue-trans deltas)
      start
-     (transduce (map nfa-final) union nfas))))
+     (transduce (map nfa-final) set/union nfas))))
 
 ;; driver construction
 
@@ -292,7 +293,7 @@
                   out (simple-out trans)]
             c chars
             :let [c-code (int-from-sigma-epsilon c)]]
-      (aset table s c-code (union out (aget table s c-code))))
+      (aset table s c-code (set/union out (aget table s c-code))))
     table))
 
 ;; a driver is the form of an nfa that has the array table and the epsilon closure function
@@ -310,10 +311,10 @@
 
 (defn epsilon-closure-helper
   [deltaf-eps states]
-  (let [new-states (transduce (map deltaf-eps) union states)]
-    (if (subset? new-states states)
+  (let [new-states (transduce (map deltaf-eps) set/union states)]
+    (if (set/subset? new-states states)
       states
-      (recur deltaf-eps (union states new-states)))))
+      (recur deltaf-eps (set/union states new-states)))))
 
 (defn driver-from-NFA
   [nfa]
@@ -328,7 +329,7 @@
   (if (= curr (count str))
     stack
     (let [c (get str curr)
-          states (eps-closure (transduce (map #(deltaf % c)) union states))]
+          states (eps-closure (transduce (map #(deltaf % c)) set/union states))]
       (if (empty? states)
         stack
         (recur deltaf
@@ -350,7 +351,7 @@
   (if (empty? stack)
     (throw (Exception. "No lexeme found"))
     (let [[start end states] (first stack)
-          intersect (intersection states final-states)]
+          intersect (set/intersection states final-states)]
       (if (seq intersect)
         (let [s (apply min intersect)
               f (second (find-first (comp #{s} first) bindings))]

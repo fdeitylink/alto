@@ -1,6 +1,7 @@
 (ns alto.core
   (:gen-class)
-  (:use [alto.textIO :only (process-filename display-usage)]))
+  (:require
+   [alto.textIO :refer (process-filename display-usage)]))
 
 (defn -main
   "Compiler entry point."

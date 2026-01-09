@@ -1,8 +1,9 @@
 ;; Author: Eloise Christian (bpc6565)
 
 (ns alto.parser
-  (:use alto.treeStruct)
-  (:use [alto.genPar :only (def-parser-rules)]))
+  (:require
+   [alto.treeStruct :refer :all]
+   [alto.genPar :refer [def-parser-rules]]))
 
 (def-parser-rules parser
   ((start (decls 'EOF)) (make-decls $1))

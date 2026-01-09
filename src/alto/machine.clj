@@ -1,7 +1,8 @@
 (ns alto.machine
-  (:use [alto.machineStruct])
-  (:use [alto.helperFunctions])
-  (:use [alto.machineAltoRuntime]))
+  (:require
+   [alto.helperFunctions :refer [lookup]]
+   [alto.machineAltoRuntime :refer :all]
+   [alto.machineStruct :refer :all]))
 
 ; New code representation
 ; (

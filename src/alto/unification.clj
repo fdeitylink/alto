@@ -1,7 +1,6 @@
 (ns alto.unification
-  (:use [alto.helperFunctions])
-  (:use [alto.treeStruct])
-  (:use clojure.core))
+  (:require [alto.helperFunctions :refer [lookup-logic-var]]
+            [alto.treeStruct :refer :all]))
 
 ;;; unparse types
 

@@ -1,7 +1,8 @@
 ;; Author: Eloise Christian (bpc6565)
 ;; specifically for find-first and reduce-indexed, not the rest of the file
 (ns alto.helperFunctions
-  (:use clojure.set))
+  (:require
+   [clojure.set :as set]))
 
 (defn lookup-cont [x env k]
   (if (empty? env)
@@ -37,7 +38,7 @@
     '()
     (conj (fill-list x (- n 1)) x)))
 
-(defn diff-list [L1 L2] (seq (difference (set L1) (set L2))))
+(defn diff-list [L1 L2] (seq (set/difference (set L1) (set L2))))
 
 (defn append
   ([L1 L2]
