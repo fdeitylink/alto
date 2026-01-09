@@ -1,0 +1,10 @@
+.DS_Store
+.cpcache
+.direnv
+.envrc
+
+target/
+.clj-kondo
+.cpcache
+.lsp
+.nrepl-port
