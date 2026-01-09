@@ -1,9 +1,9 @@
 ;; Author: Eloise Christian (bpc6565)
 
-(ns assign4.genIR
-  (:use [assign4.treeStruct])
-  (:use [assign4.helperFunctions])
-  (:use [assign4.machineStruct]))
+(ns alto.genIR
+  (:use [alto.treeStruct])
+  (:use [alto.helperFunctions])
+  (:use [alto.machineStruct]))
 
 ; generating ids
 

@@ -1,4 +1,4 @@
-(ns assign4.lexerStruct)
+(ns alto.lexerStruct)
 
 (defn make-empty-token [lexeme name] (list 'token lexeme name))
 
@@ -22,7 +22,7 @@
 
 (defn make-else-tok [lexeme] (make-empty-token lexeme 'ELSE))
 
-(defn make-true-tok [lexeme] (make-value-token lexeme 'BOOL (fn [lexeme] true))) 
+(defn make-true-tok [lexeme] (make-value-token lexeme 'BOOL (fn [lexeme] true)))
 
 (defn make-false-tok [lexeme] (make-value-token lexeme 'BOOL (fn [lexeme] false)))
 

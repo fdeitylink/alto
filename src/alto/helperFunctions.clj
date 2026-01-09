@@ -1,44 +1,41 @@
 ;; Author: Eloise Christian (bpc6565)
 ;; specifically for find-first and reduce-indexed, not the rest of the file
-(ns assign4.helperFunctions
+(ns alto.helperFunctions
   (:use clojure.set))
 
-
 (defn lookup-cont [x env k]
-   (if (empty? env) 
-       (k x)
-       (let [pair (first env)
-             key  (first pair)
-             val  (second pair)]
-          (if (= x key)
-              val
-              (recur x (rest env) k)))))
+  (if (empty? env)
+    (k x)
+    (let [pair (first env)
+          key  (first pair)
+          val  (second pair)]
+      (if (= x key)
+        val
+        (recur x (rest env) k)))))
 
-(defn lookup [x env] 
-   (lookup-cont x env (fn [x] (throw (Exception. (str "Name " (str x) " is undefined"))))))
+(defn lookup [x env]
+  (lookup-cont x env (fn [x] (throw (Exception. (str "Name " (str x) " is undefined"))))))
 
 (defn lookup-logic-var [x env] (lookup-cont x env (fn [x] nil)))
 
-(defn lookup-gamma [gamma x] 
-   (lookup-cont x gamma (fn [x] (throw (Exception. (str "Undeclared name: " (str x)))))))
+(defn lookup-gamma [gamma x]
+  (lookup-cont x gamma (fn [x] (throw (Exception. (str "Undeclared name: " (str x)))))))
 
-(defn lookup-gamma-all [gamma1 gamma2 gamma3 x] 
-   (lookup-cont x  
-                gamma3
-                (fn [x] (lookup-cont x
-                                     gamma2
-                                     (fn [x] (lookup-cont x
-                                                          gamma1
-                                                          (fn [x] (throw (Exception. (str "Undeclared variable: " (str x)))))))))))
-
-
+(defn lookup-gamma-all [gamma1 gamma2 gamma3 x]
+  (lookup-cont x
+               gamma3
+               (fn [x] (lookup-cont x
+                                    gamma2
+                                    (fn [x] (lookup-cont x
+                                                         gamma1
+                                                         (fn [x] (throw (Exception. (str "Undeclared variable: " (str x)))))))))))
 
 (defn rename-lookup [x env] (lookup-cont x env (fn [x] x)))
-  
+
 (defn fill-list [x n]
-   (if (= n 0)
-       '()
-       (conj (fill-list x (- n 1)) x)))
+  (if (= n 0)
+    '()
+    (conj (fill-list x (- n 1)) x)))
 
 (defn diff-list [L1 L2] (seq (difference (set L1) (set L2))))
 
@@ -62,7 +59,6 @@
 
 (defn member? [x xs]
   (and (some (fn [y] (= y x)) xs) true))
-
 
 (defn unionList [L1 L2]
   (cond (empty? L1) L2

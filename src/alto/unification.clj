@@ -1,6 +1,6 @@
-(ns assign4.unification
-  (:use [assign4.helperFunctions])
-  (:use [assign4.treeStruct])
+(ns alto.unification
+  (:use [alto.helperFunctions])
+  (:use [alto.treeStruct])
   (:use clojure.core))
 
 ;;; unparse types

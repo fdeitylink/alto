@@ -1,10 +1,10 @@
 ;; Author: Eloise Christian (bpc6565)
 
-(ns assign4.checker
-  (:use [assign4.helperFunctions])
+(ns alto.checker
+  (:use [alto.helperFunctions])
   (:use clojure.set)
-  (:use [assign4.treeStruct])
-  (:use [assign4.unification :only (unify-type-4 failure extend-history theta-identity logic-variable? apply-unifier)]))
+  (:use [alto.treeStruct])
+  (:use [alto.unification :only (unify-type-4 failure extend-history theta-identity logic-variable? apply-unifier)]))
 
 ;; universalize functions
 

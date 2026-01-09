@@ -1,9 +1,9 @@
 ;; Author: Eloise Christian (bpc6565)
 
-(ns assign4.genPar
-  (:use [assign4.helperFunctions])
-  (:use [assign4.lexerStruct :only (token-lexeme token-name token-value)])
-  (:use [assign4.lexer :only (make-next)])
+(ns alto.genPar
+  (:use [alto.helperFunctions])
+  (:use [alto.lexerStruct :only (token-lexeme token-name token-value)])
+  (:use [alto.lexer :only (make-next)])
   (:use clojure.set))
 
 ; author: Arthur C. Nunes
@@ -59,7 +59,6 @@
     (X (Y Y))
     (X ('a))))
 
-
 (def test45
   '((S (Z 'eof))
     (Z ('d))
@@ -68,7 +67,6 @@
     (Y ('c))
     (X (Y 'b Y 'b))
     (X ('a))))
-
 
 (def test5
   '((S (E 'EOF))
@@ -85,7 +83,6 @@
     (F ('MINUS F))
     (F ('OP E 'CP))))
 
-
 (def action5
   (list (fn [$1 $2] $1)
         (fn [$1 $2] ($2 $1))
@@ -101,7 +98,6 @@
         (fn [$1 $2] (list 'neg $2))
         (fn [$1 $2 $3] $2)))
 
-
 ; seletors and predicates for grammar
 
 (def rule-lhs first)
@@ -111,8 +107,6 @@
 (def variable? symbol?)
 
 (defn terminal? [a] (and (seq? a) (not (empty? a)) (= (first a) 'quote)))
-
-
 
 ; more grammar functions
 
@@ -126,29 +120,29 @@
 (def remove-quote second)
 
 (def vars-from-grammar
-   (memoize
-     (fn [grammar]
-        (let [singletons (for [rule grammar] #{(rule-lhs rule)})]
-           (into '() (reduce union #{} singletons))))))
+  (memoize
+   (fn [grammar]
+     (let [singletons (for [rule grammar] #{(rule-lhs rule)})]
+       (into '() (reduce union #{} singletons))))))
 
 (def terminals-from-grammar
-   (memoize
-     (fn [grammar]
-        (let [uniques (for [rule grammar]
-                         (reduce union
-                                 #{}
-                                 (for [t (filter terminal? (set (rule-rhs rule)))]
-                                    #{(remove-quote t)})))]
-           (into '() (reduce union #{} uniques))))))
+  (memoize
+   (fn [grammar]
+     (let [uniques (for [rule grammar]
+                     (reduce union
+                             #{}
+                             (for [t (filter terminal? (set (rule-rhs rule)))]
+                               #{(remove-quote t)})))]
+       (into '() (reduce union #{} uniques))))))
 
 (defn make-apply-grammar [grammar]
   (let [vars (vars-from-grammar grammar)
         var-map (loop [vars vars accum {}]
-                   (if (empty? vars)
-                       accum
-                       (let [var (first vars)]
-                         (recur (rest vars) (assoc accum var (naive-apply-grammar grammar var))))))]
-     (fn [var] (var-map var))))
+                  (if (empty? vars)
+                    accum
+                    (let [var (first vars)]
+                      (recur (rest vars) (assoc accum var (naive-apply-grammar grammar var))))))]
+    (fn [var] (var-map var))))
 
 (defn contains-empty?
   [set]
@@ -199,14 +193,14 @@
         (let [x (first alpha)
               beta (rest alpha)]
           (cond
-           (nil? x) table'
-           (terminal? x) (recur table' (list var beta))
-           :else (let [follow (firstg beta)
-                       follow (if (contains-empty? follow)
-                                (union (without-empty follow)
-                                       (get table var))
-                                follow)]
-                   (recur (update table' x union follow) (list var beta))))))
+            (nil? x) table'
+            (terminal? x) (recur table' (list var beta))
+            :else (let [follow (firstg beta)
+                        follow (if (contains-empty? follow)
+                                 (union (without-empty follow)
+                                        (get table var))
+                                 follow)]
+                    (recur (update table' x union follow) (list var beta))))))
       table
       grammar))
    {}))
@@ -290,20 +284,20 @@
     (first ast-stack)))
 
 (defn make-parser [grammar actions]
-   (or (empty? (intersection (set (vars-from-grammar grammar))
-                             (set (terminals-from-grammar grammar))))
-       (throw (Exception. (str "Non-empty intersection of terminals and variables."))))
-   (let [oracle (make-oracle grammar actions)]
-     (fn [next-token]
-        (let [tok (atom (next-token))
-              advance! (fn [] (reset! tok (next-token)))
-              peek (fn [] (deref tok))]
-           (parse oracle peek advance! (make-entry grammar actions (first grammar)) '())))))
+  (or (empty? (intersection (set (vars-from-grammar grammar))
+                            (set (terminals-from-grammar grammar))))
+      (throw (Exception. (str "Non-empty intersection of terminals and variables."))))
+  (let [oracle (make-oracle grammar actions)]
+    (fn [next-token]
+      (let [tok (atom (next-token))
+            advance! (fn [] (reset! tok (next-token)))
+            peek (fn [] (deref tok))]
+        (parse oracle peek advance! (make-entry grammar actions (first grammar)) '())))))
 
 (defn gen-num-list2 [n a]
-   (if (= n 0)
-       a
-       (recur (- n 1) (conj a n))))
+  (if (= n 0)
+    a
+    (recur (- n 1) (conj a n))))
 
 (defn gen-num-list [n] (gen-num-list2 n '()))
 
@@ -312,8 +306,8 @@
 (defmacro def-parser-rules [parser-name & clauses]
   (let [rs (map first clauses)
         as (map (fn [c] (list 'fn (gen-args (count (second (first c)))) (second c))) clauses)]
-      (list 'def
-            parser-name
-            (list 'assign4.genPar/make-parser
-                  (list 'quote rs)
-                  (cons 'clojure.core/list as)))))
+    (list 'def
+          parser-name
+          (list 'alto.genPar/make-parser
+                (list 'quote rs)
+                (cons 'clojure.core/list as)))))

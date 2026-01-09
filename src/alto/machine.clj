@@ -1,7 +1,7 @@
-(ns assign4.machine
-  (:use [assign4.machineStruct])
-  (:use [assign4.helperFunctions])
-  (:use [assign4.machineAltoRuntime]))
+(ns alto.machine
+  (:use [alto.machineStruct])
+  (:use [alto.helperFunctions])
+  (:use [alto.machineAltoRuntime]))
 
 ; New code representation
 ; (

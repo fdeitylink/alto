@@ -1,4 +1,4 @@
-(ns assign4.machineStruct)
+(ns alto.machineStruct)
 
 ; machine oriented helper code
 

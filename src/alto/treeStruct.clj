@@ -1,4 +1,4 @@
-(ns assign4.treeStruct)
+(ns alto.treeStruct)
 
 ; constructors
 
@@ -29,9 +29,9 @@
 (defn make-def [id e] (list 'def id e))
 
 (defn separate-params [params+e a k]
-   (if (empty? (rest params+e))
-       (k (reverse a) (first params+e))
-       (recur (rest params+e) (conj a (first params+e)) k)))
+  (if (empty? (rest params+e))
+    (k (reverse a) (first params+e))
+    (recur (rest params+e) (conj a (first params+e)) k)))
 
 (defn make-fun-def [id params cparams+e]
   (separate-params (conj cparams+e params) '() (fn [params e] (list 'defun id params e))))
@@ -40,58 +40,52 @@
 
 (defn make-call-pat [struct rands] (list 'call-pat struct rands))
 
-
-
 (defn make-unit-type [] (list 'UnitType))
 
 (defn make-tuple-type [lst] (list 'TupleType lst))
 
 (defn make-type-parens [lst]
-   (cond (empty? lst) (make-unit-type)
-         (empty? (rest lst)) (first lst)
-         :else (make-tuple-type lst)))
+  (cond (empty? lst) (make-unit-type)
+        (empty? (rest lst)) (first lst)
+        :else (make-tuple-type lst)))
 
 (defn make-unit [] (list 'Unit))
 
 (defn make-tuple [lst] (list 'Tuple lst))
 
 (defn make-from-parens [lst]
-   (cond (empty? lst) (make-unit)
-         (empty? (rest lst)) (first lst)
-         :else (make-tuple lst)))
+  (cond (empty? lst) (make-unit)
+        (empty? (rest lst)) (first lst)
+        :else (make-tuple lst)))
 
 (defn make-empty-list [] (list 'EmptyList))
 
 (defn make-cons [e1 e2] (make-call '*Cons* (make-from-parens (list e1 e2))))
 
 (defn make-from-brackets [lst]
-   (if (empty? lst) 
-       (make-empty-list)
-       (make-cons (first lst) 
-                  (make-from-brackets (rest lst)))))
-
+  (if (empty? lst)
+    (make-empty-list)
+    (make-cons (first lst)
+               (make-from-brackets (rest lst)))))
 
 (defn make-unit-pat [] (make-unit))
 
 (defn make-tuple-pat [lst] (list 'TuplePat lst))
 
 (defn make-pat-from-parens [lst]
-   (cond (empty? lst) (make-unit-pat)
-         (empty? (rest lst)) (first lst)
-         :else (make-tuple-pat lst)))
+  (cond (empty? lst) (make-unit-pat)
+        (empty? (rest lst)) (first lst)
+        :else (make-tuple-pat lst)))
 
 (defn make-cons-pat [p1 p2] (make-call-pat '*Cons* (make-pat-from-parens (list p1 p2))))
 
 (defn make-empty-list-pat [] (make-empty-list))
 
 (defn make-pat-from-brackets [lst]
-   (if (empty? lst) 
-       (make-empty-list-pat)
-       (make-cons-pat (first lst) 
-                      (make-pat-from-brackets (rest lst)))))
-
-
-
+  (if (empty? lst)
+    (make-empty-list-pat)
+    (make-cons-pat (first lst)
+                   (make-pat-from-brackets (rest lst)))))
 
 (defn make-or [e1 e2] (list 'or e1 e2))
 
@@ -118,8 +112,6 @@
 (defn make-closure [f-name free] (list 'closure f-name free)) ; new 4
 
 (defn make-error [e] (list 'error e))
-
-
 
 (defn make-equali [e1 e2] (make-call '*==i* (make-from-parens (list e1 e2))))
 
@@ -165,8 +157,6 @@
 
 (defn make-negd [e] (make-call '*negd* e))
 
-
-
 ; selectors
 
 (defn arg1 [a] (nth a 1))
@@ -203,8 +193,6 @@
 
 (defn tuple? [a] (and (seq? a) (not (empty? a)) (= (first a) 'Tuple)))
 
-
-
 (defn decls? [a] (and (seq? a) (not (empty? a)) (= (first a) 'decls)))
 
 (defn data-decls? [a] (and (seq? a) (not (empty? a)) (= (first a) 'decl-data)))
@@ -216,7 +204,6 @@
 (defn def? [a] (and (seq? a) (not (empty? a)) (= (first a) 'def)))
 
 (defn fun-def? [a] (and (seq? a) (not (empty? a)) (= (first a) 'defun)))
-
 
 (defn or? [a] (and (seq? a) (not (empty? a)) (= (first a) 'or)))
 
@@ -246,8 +233,6 @@
 
 (defn call? [a] (and (seq? a) (not (empty? a)) (= (first a) 'call)))
 
-
-
 (defn boolean-type? [a] (and (seq? a) (not (empty? a)) (= (first a) 'BoolType)))
 
 (defn integer-type? [a] (and (seq? a) (not (empty? a)) (= (first a) 'IntType)))
@@ -272,7 +257,6 @@
 (defn named-type? [a] (and (seq? a) (not (empty? a)) (= (first a) 'NamedType)))
 
 (defn forall-type? [a] (and (seq? a) (not (empty? a)) (= (first a) 'forall)))
-
 
 (def unit-pat? unit?)
 

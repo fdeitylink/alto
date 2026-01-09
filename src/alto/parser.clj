@@ -1,8 +1,8 @@
 ;; Author: Eloise Christian (bpc6565)
 
-(ns assign4.parser
-    (:use assign4.treeStruct)
-    (:use [assign4.genPar :only (def-parser-rules)]))
+(ns alto.parser
+  (:use alto.treeStruct)
+  (:use [alto.genPar :only (def-parser-rules)]))
 
 (def-parser-rules parser
   ((start (decls 'EOF)) (make-decls $1))

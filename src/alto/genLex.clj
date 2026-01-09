@@ -1,7 +1,7 @@
 ;; Author: Eloise Christian (bpc6565)
 
-(ns assign4.genLex
-  (:use [assign4.helperFunctions]
+(ns alto.genLex
+  (:use [alto.helperFunctions]
         [clojure.set]))
 
 ;;; Regular Expressions
@@ -205,10 +205,10 @@
   [r]
   (cond
     (epsilon? r) (let [start (gen-state-num)]
-                    (make-nfa (make-simple-trans start #{} #{start}) start #{start}))
+                   (make-nfa (make-simple-trans start #{} #{start}) start #{start}))
     (set? r) (let [start (gen-state-num)
                    final (gen-state-num)]
-                (make-nfa (make-simple-trans start r #{final}) start #{final}))
+               (make-nfa (make-simple-trans start r #{final}) start #{final}))
     (or? r) (let [start (gen-state-num)
                   final (gen-state-num)
                   nfa1 (nfa-from-regexp (arg1 r))
@@ -394,7 +394,7 @@
         as (map second pa-clauses)]
     (list 'def
           lexer-name
-          (list 'assign4.genLex/make-lexer4
+          (list 'alto.genLex/make-lexer4
                 (list 'quote eof-tok)
                 (list 'quote names)
                 (list 'quote rs)
